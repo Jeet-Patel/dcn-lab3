@@ -1,0 +1,41 @@
+version: "3"
+
+services:
+  as:
+    build: ./AS
+    container_name: authoritative_server
+    ports:
+      - "53533:53533/udp"
+    networks:
+      dns_net:
+        ipv4_address: 172.20.0.10
+
+  fs:
+    build: ./FS
+    container_name: fibonacci_server
+    ports:
+      - "9090:9090"
+    networks:
+      dns_net:
+        ipv4_address: 172.20.0.11
+    depends_on:
+      - as
+
+  us:
+    build: ./US
+    container_name: user_server
+    ports:
+      - "8080:8080"
+    networks:
+      dns_net:
+        ipv4_address: 172.20.0.12
+    depends_on:
+      - as
+      - fs
+
+networks:
+  dns_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
